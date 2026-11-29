@@ -1,11 +1,11 @@
-import { NextFunction, Request, Response } from "express";
+import { Request, Response } from "express";
 import httpStatus from "http-status";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { authService } from "./auth.service";
 
 
-const registerUser = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+const registerUser = catchAsync(async (req: Request, res: Response) => {
     const payload = req.body;
   await authService.registerUser(payload);
 
@@ -32,7 +32,7 @@ const registerUser = catchAsync(async (req: Request, res: Response, next: NextFu
 
 
 
-const loginUser = catchAsync(async (req : Request, res : Response, next : NextFunction) => {
+const loginUser = catchAsync(async (req : Request, res : Response) => {
     const payload = req.body;
 
     const {accessToken, refreshToken} = await authService.loginUser(payload);
@@ -59,7 +59,7 @@ const loginUser = catchAsync(async (req : Request, res : Response, next : NextFu
     });
 });
 
-const refreshToken = catchAsync(async (req : Request, res : Response, next: NextFunction) => {
+const refreshToken = catchAsync(async (req : Request, res : Response) => {
     const refreshToken = req.cookies.refreshToken;
 
     const {accessToken} = await authService.refreshToken(refreshToken);
