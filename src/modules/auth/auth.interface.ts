@@ -1,3 +1,5 @@
+import { Role } from "../../../generated/prisma/enums";
+
 export interface ILoginUser {
     email: string;
     password: string;
@@ -6,4 +8,11 @@ export interface ILoginUser {
 export interface IVerifyEmailPayload {
     email: string;
     otp: string;
+};
+
+export interface IRequestUser {
+	userId: string;
+	email: string;
+	name: string;
+	role: Role;
 }

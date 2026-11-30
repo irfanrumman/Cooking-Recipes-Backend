@@ -5,7 +5,7 @@ import { JwtPayload, SignOptions } from "jsonwebtoken";
 import config from "../../config";
 import { prisma } from "../../lib/prisma";
 import { jwtUtils } from "../../utils/jwt";
-import { ILoginUser, IVerifyEmailPayload } from "./auth.interface";
+import { ILoginUser, IRequestUser, IVerifyEmailPayload } from "./auth.interface";
 import { RegisterUser } from "./auth.validation";
 import httpStatus from "http-status";
 import { AppError } from "../../utils/AppError";
@@ -87,23 +87,6 @@ const registerUser = async (payload: RegisterUser) => {
 		html,
 	});
     
-
-
-//   const createdUser = await prisma.user.create({
-//     data: {
-//       name,
-//       email,
-//       password: hashedPassword,
-//       role,
-//     },
-//     omit: {
-//       password: true,
-//     },
-//   });
-
-   
-
-//   return createdUser;
 };
 
 
@@ -233,6 +216,20 @@ const loginUser = async (payload : ILoginUser) => {
         refreshToken
     };
 }
+
+const geMe = async (user: IRequestUser) => {
+    const isUserExists = await prisma.user.findUnique({
+        where : {id : user.userId},
+        omit : {
+            password : true
+        }
+    });
+    if(!isUserExists){
+        throw new AppError("User not found", httpStatus.NOT_FOUND);
+    }
+
+    return isUserExists;
+};
 
 const refreshToken = async (refreshToken : string) => {
     const verifiedRefreshToken = jwtUtils.verifyToken(refreshToken, config.jwt_refresh_secret);
