@@ -217,7 +217,7 @@ const loginUser = async (payload : ILoginUser) => {
     };
 }
 
-const geMe = async (user: IRequestUser) => {
+const getMe = async (user: IRequestUser) => {
     const isUserExists = await prisma.user.findUnique({
         where : {id : user.userId},
         omit : {
@@ -272,5 +272,6 @@ export const authService = {
     registerUser,
     verifyUserEmail,
     loginUser,
+    getMe,
     refreshToken
 }

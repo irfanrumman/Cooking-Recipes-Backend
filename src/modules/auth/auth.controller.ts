@@ -59,6 +59,18 @@ const loginUser = catchAsync(async (req : Request, res : Response) => {
     });
 });
 
+const getMe = catchAsync(async (req: Request, res: Response) => {
+    const payload = req.body;
+  const result = await authService.getMe(payload);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "User fetched successfully",
+      data: result,
+    });
+  });
+
 const refreshToken = catchAsync(async (req : Request, res : Response) => {
     const refreshToken = req.cookies.refreshToken;
 
@@ -85,5 +97,6 @@ export const authController = {
     registerUser,
     verifyUserEmail,
     loginUser,
+    getMe,
     refreshToken
 }
