@@ -5,14 +5,14 @@ import { JwtPayload, SignOptions } from "jsonwebtoken";
 import config from "../../config";
 import { prisma } from "../../lib/prisma";
 import { jwtUtils } from "../../utils/jwt";
-import { ILoginUser, IRequestUser, IVerifyEmailPayload } from "./auth.interface";
+import { IForgotPasswordPayload, ILoginUser, IRequestUser, IVerifyEmailPayload } from "./auth.interface";
 import { RegisterUser } from "./auth.validation";
 import httpStatus from "http-status";
 import { AppError } from "../../utils/AppError";
 import { redisClient } from "../../lib/redis";
 import path from "path";
 import { transporter } from "../../lib/nodemailer";
-import { ActiveStatus } from "../../../generated/prisma/enums";
+import { ActiveStatus, Role } from "../../../generated/prisma/enums";
 
 
 const registerUser = async (payload: RegisterUser) => {
@@ -265,6 +265,39 @@ const refreshToken = async (refreshToken : string) => {
     );
 
     return {accessToken}
+}
+
+const frogotPassword = async (payload: IForgotPasswordPayload)=> {
+   const {email} = payload;
+
+   const isUserExist = await prisma.user.findUnique({
+    where: {email},
+   });
+
+  if(!isUserExist){
+    throw new AppError("User Does Not Exist!", httpStatus.NOT_FOUND);
+  };
+
+  if(isUserExist.activeStatus === ActiveStatus.BLOCKED){
+    throw new AppError("User is blocked!", httpStatus.FORBIDDEN);
+  };
+
+  const otp = crypto.randomInt(100000, 1000000).toString();
+
+  const otpKey = `forgot-password-otp:${isUserExist.email}`;
+
+  const expirationSeconds = 5 * 60;
+
+  await redisClient.set(otpKey, otp, {
+
+    expiration: {
+      type: "EX",
+      value: expirationSeconds,
+    },
+
+  });
+
+
 }
 
 
