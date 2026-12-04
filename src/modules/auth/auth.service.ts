@@ -267,7 +267,7 @@ const refreshToken = async (refreshToken : string) => {
     return {accessToken}
 }
 
-const frogotPassword = async (payload: IForgotPasswordPayload)=> {
+const forgotPassword = async (payload: IForgotPasswordPayload)=> {
    const {email} = payload;
 
    const isUserExist = await prisma.user.findUnique({
@@ -297,8 +297,30 @@ const frogotPassword = async (payload: IForgotPasswordPayload)=> {
 
   });
 
+    const tempatePath = path.join(
+        process.cwd(),
+        "src/app/templates/forgot-password.ejs",
+    );
 
-}
+    const templateData = {
+        name: isUserExist.name,
+        otp: otp,
+        expirationMinutes: expirationSeconds / 60,
+    };
+
+    const html = await ejs.renderFile(tempatePath, templateData);
+
+    await transporter.sendMail({
+        from: {
+            name: "Cooking Recipes",
+            address: config.email_sender,
+        },
+        to: isUserExist.email,
+        subject: "Forgot Password OTP",
+        html
+    });
+
+};
 
 
 export const authService = {
@@ -306,5 +328,6 @@ export const authService = {
     verifyUserEmail,
     loginUser,
     getMe,
-    refreshToken
+    refreshToken,
+    forgotPassword
 }
