@@ -20,3 +20,8 @@ export interface IRequestUser {
 export interface IForgotPasswordPayload {
     email: string;
 }
+
+export interface IResetPasswordPayload {
+      email: string;
+    otp: string;
+}

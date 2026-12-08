@@ -5,7 +5,7 @@ import { JwtPayload, SignOptions } from "jsonwebtoken";
 import config from "../../config";
 import { prisma } from "../../lib/prisma";
 import { jwtUtils } from "../../utils/jwt";
-import { IForgotPasswordPayload, ILoginUser, IRequestUser, IVerifyEmailPayload } from "./auth.interface";
+import { IForgotPasswordPayload, ILoginUser, IRequestUser, IResetPasswordPayload, IVerifyEmailPayload } from "./auth.interface";
 import { RegisterUser } from "./auth.validation";
 import httpStatus from "http-status";
 import { AppError } from "../../utils/AppError";
@@ -322,6 +322,23 @@ const forgotPassword = async (payload: IForgotPasswordPayload)=> {
 
 };
 
+const resetPassword = async(payload: IResetPasswordPayload)=>{
+
+    const email = payload.email.trim();
+    const otp = payload.otp.trim();
+
+    const isUserExist = await prisma.user.findUnique({
+        where : {email}
+    });
+
+    if(!isUserExist){
+        throw new AppError("User does not exist", httpStatus.NOT_FOUND);
+    };
+
+    
+
+};
+
 
 export const authService = {
     registerUser,
@@ -329,5 +346,6 @@ export const authService = {
     loginUser,
     getMe,
     refreshToken,
-    forgotPassword
+    forgotPassword,
+    resetPassword
 }
