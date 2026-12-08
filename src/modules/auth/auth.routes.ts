@@ -10,5 +10,6 @@ router.post("/login", authController.loginUser);
 router.get("/get-profile", authController.getMe);
 
 router.post("/refresh-token", authController.refreshToken)
+router.post("/forgot-password", authController.forgotPassword)
 
 export const authRoutes = router;
