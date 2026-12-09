@@ -326,6 +326,7 @@ const resetPassword = async(payload: IResetPasswordPayload)=>{
 
     const email = payload.email.trim();
     const otp = payload.otp.trim();
+    const  newPassword  = payload.newPassword.trim();
 
     const isUserExist = await prisma.user.findUnique({
         where : {email}
@@ -335,7 +336,41 @@ const resetPassword = async(payload: IResetPasswordPayload)=>{
         throw new AppError("User does not exist", httpStatus.NOT_FOUND);
     };
 
-    
+    if(isUserExist.activeStatus === ActiveStatus.BLOCKED){
+        throw new AppError("User is blocked", httpStatus.FORBIDDEN);
+    };
+
+    const otpKey = `forgot-password-otp:${isUserExist.email}`;
+    const redisOtp = await redisClient.get(otpKey);
+
+    if(!redisOtp){
+        throw new AppError("Invalid or expired OTP", httpStatus.BAD_REQUEST);
+    };
+
+    if(otp !== redisOtp){
+        throw new AppError("Invalid OTP", httpStatus.BAD_REQUEST);
+    };
+
+    const hashedPassword = await bcrypt.hash(
+        newPassword, 
+        Number(config.bcrypt_salt_rounds)
+    );
+
+    await prisma.user.update({
+        where: { 
+            email: isUserExist.email 
+        },
+        data: {
+             password: hashedPassword 
+            }
+    });
+
+    await redisClient.del([otpKey]);
+
+    // const tempatePath = path.join(
+    //     process.cwd(),
+    //     "src/app/templates/reset-password-success.ejs",
+    // );
 
 };
 
