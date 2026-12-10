@@ -367,10 +367,26 @@ const resetPassword = async(payload: IResetPasswordPayload)=>{
 
     await redisClient.del([otpKey]);
 
-    // const tempatePath = path.join(
-    //     process.cwd(),
-    //     "src/app/templates/reset-password-success.ejs",
-    // );
+    const tempatePath = path.join(
+        process.cwd(),
+        "src/app/templates/reset-password-success.ejs",
+    );
+
+    const templateData = {
+        name: isUserExist.name,
+    };
+
+    const html = await ejs.renderFile(tempatePath, templateData);
+
+    await transporter.sendMail({
+        from: {
+            name: "Cooking Recipes",
+            address: config.email_sender,
+        },
+        to: isUserExist.email,
+        subject: "Password Reset Successful",
+        html
+    }); 
 
 };
 
