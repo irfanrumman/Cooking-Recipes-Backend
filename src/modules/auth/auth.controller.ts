@@ -106,11 +106,26 @@ const refreshToken = catchAsync(async (req : Request, res : Response) => {
     });
   });
 
+
+   const resetPassword = catchAsync(async (req: Request, res: Response) => {
+
+    const payload = req.body;
+    await authService.resetPassword(payload);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Password reset successfully",
+      data: null,
+    });
+  });
+
 export const authController = {
     registerUser,
     verifyUserEmail,
     loginUser,
     getMe,
     refreshToken,
-    forgotPassword
+    forgotPassword,
+    resetPassword
 }
