@@ -120,6 +120,33 @@ const refreshToken = catchAsync(async (req : Request, res : Response) => {
     });
   });
 
+
+  const logoutUser = catchAsync(async (req: Request, res: Response) => {
+    const refreshToken = req.cookies.refreshToken;
+    
+
+    res.clearCookie("accessToken", {
+      httpOnly: true,
+      secure: false,
+      sameSite: "none",
+      path: "/",
+    });
+    
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: false,
+      sameSite: "none",
+      path: "/",
+    });
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "User logged out successfully",
+      data: null,
+    });
+  });
+
 export const authController = {
     registerUser,
     verifyUserEmail,
@@ -127,5 +154,6 @@ export const authController = {
     getMe,
     refreshToken,
     forgotPassword,
-    resetPassword
+    resetPassword,
+    logoutUser
 }
