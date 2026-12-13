@@ -1,16 +1,21 @@
 import { Router } from "express";
 import { authController } from "./auth.controller";
+import { auth } from "../../middlewares/auth";
+import { Role } from "../../../generated/prisma/enums";
 
 const router = Router();
 
 router.post("/register", authController.registerUser)
 router.post("/verify-email", authController.verifyUserEmail)
 
-router.post("/login", authController.loginUser);
-router.get("/get-profile", authController.getMe);
+router.post("/login", auth(Role.USER, Role.ADMIN, Role.AUTHOR), authController.loginUser);
+router.post("/logout", auth(Role.USER, Role.ADMIN, Role.AUTHOR), authController.logoutUser);
 
-router.post("/refresh-token", authController.refreshToken)
-router.post("/forgot-password", authController.forgotPassword);
-router.post("/reset-password", authController.resetPassword);
+router.get("/get-profile", auth(Role.USER, Role.ADMIN, Role.AUTHOR), authController.getMe);
+
+router.post("/refresh-token", auth(Role.USER, Role.ADMIN, Role.AUTHOR), authController.refreshToken)
+
+router.post("/forgot-password", auth(Role.USER, Role.ADMIN, Role.AUTHOR), authController.forgotPassword);
+router.post("/reset-password", auth(Role.USER, Role.ADMIN, Role.AUTHOR), authController.resetPassword);
 
 export const authRoutes = router;
