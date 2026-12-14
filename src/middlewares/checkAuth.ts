@@ -6,15 +6,16 @@ import { prisma } from "../lib/prisma";
 import { catchAsync } from "../utils/catchAsync";
 import { jwtUtils } from "../utils/jwt";
 
+export interface RequestUser {
+    email: string;
+    name: string;
+    userId: string;
+    role: Role;
+}
 declare global {
     namespace Express {
         interface Request {
-            user?: {
-                email: string;
-                name: string;
-                id: string;
-                role: Role;
-            }
+            user?: RequestUser;
         }
     }
 }
@@ -40,7 +41,7 @@ export const auth = (...requiredRoles : Role[]) => {
             throw new Error(verifiedToken.error);
         }
 
-        const { email, name, id, role } = verifiedToken.data as JwtPayload;
+        const { email, name, userId, role } = verifiedToken.data as JwtPayload;
 
         if(requiredRoles.length && !requiredRoles.includes(role)){
             throw new Error("Forbidden. You don't have permission to access this resource.");
@@ -48,7 +49,7 @@ export const auth = (...requiredRoles : Role[]) => {
 
         const user = await prisma.user.findUnique({
             where: {
-                id,
+                id: userId,
                 email,
                 name,
                 role
@@ -64,10 +65,10 @@ export const auth = (...requiredRoles : Role[]) => {
         }
 
         req.user = {
-            email,
-            name,
-            id,
-            role
+            email: user.email,
+            name: user.name,
+            userId: user.id,
+            role: user.role
         }
 
         next();

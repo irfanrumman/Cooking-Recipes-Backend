@@ -121,6 +121,20 @@ const refreshToken = catchAsync(async (req : Request, res : Response) => {
   });
 
 
+  const changePassword = catchAsync(async (req: Request, res: Response) => {
+    const payload = req.body;
+    const user = req.user!;
+    await authService.changePassword(payload, user);
+
+    sendResponse(res, {
+      success: true,
+      statusCode: httpStatus.OK,
+      message: "Password changed successfully",
+      data: null,
+    });
+  });
+
+
   const logoutUser = catchAsync(async (req: Request, res: Response) => {
     const refreshToken = req.cookies.refreshToken;
     
