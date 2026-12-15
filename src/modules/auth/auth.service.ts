@@ -397,7 +397,19 @@ const changePassword = async (
     where: { id: user.userId },
   });
 
-  
+  if (!existingUser) {
+    throw new AppError("User not found", httpStatus.NOT_FOUND);
+  };
+
+  const isPasswordMatched = await bcrypt.compare(
+    payload.oldPassword,
+    existingUser.password,
+  );
+
+  if (!isPasswordMatched) {
+    throw new AppError("Invalid old password", httpStatus.BAD_REQUEST);
+  };
+
 }
 
 export const authService = {
