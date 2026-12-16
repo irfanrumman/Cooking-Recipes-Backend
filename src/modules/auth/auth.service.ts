@@ -393,6 +393,10 @@ const changePassword = async (
   payload: IChangePasswordPayload,
     user: RequestUser,
 ) => {
+
+  const oldPassword = payload.oldPassword.trim();
+  const newPassword = payload.newPassword.trim();
+
   const existingUser = await prisma.user.findUnique({
     where: { id: user.userId },
   });
@@ -402,12 +406,25 @@ const changePassword = async (
   };
 
   const isPasswordMatched = await bcrypt.compare(
-    payload.oldPassword,
+    oldPassword,
     existingUser.password,
   );
 
   if (!isPasswordMatched) {
     throw new AppError("Invalid old password", httpStatus.BAD_REQUEST);
+  };
+
+  const hashedPassword = await bcrypt.hash(
+    newPassword,
+    Number(config.bcrypt_salt_rounds),
+  );
+
+  await prisma.user.update({
+    where: { id: user.userId },
+    data: { password: hashedPassword },
+  });
+
+  return { message: "Password changed successfully",
   };
 
 }
