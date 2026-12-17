@@ -41,5 +41,10 @@ router.post(
   auth(Role.USER, Role.ADMIN, Role.AUTHOR),
   authController.resetPassword,
 );
+router.post(
+  "/change-password",
+  auth(Role.USER, Role.ADMIN, Role.AUTHOR),
+  authController.changePassword,
+);
 
 export const authRoutes = router;

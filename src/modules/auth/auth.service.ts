@@ -424,9 +424,6 @@ const changePassword = async (
     data: { password: hashedPassword },
   });
 
-  return { message: "Password changed successfully",
-  };
-
 }
 
 export const authService = {

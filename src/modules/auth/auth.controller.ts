@@ -169,5 +169,6 @@ export const authController = {
     refreshToken,
     forgotPassword,
     resetPassword,
+    changePassword,
     logoutUser
 }
