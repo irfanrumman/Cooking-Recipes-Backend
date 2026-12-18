@@ -1,6 +1,6 @@
 {
-  "name": "prisma-press-backend",
-  "version": "0.0.1",
+  "name": "cooking-recipes-backend",
+  "version": "1.0.0",
   "description": "",
   "license": "ISC",
   "author": "",
@@ -38,6 +38,7 @@
     "express": "^5.2.1",
     "http-status": "^2.1.0",
     "jsonwebtoken": "^9.0.3",
+    "node-cron": "^4.6.0",
     "nodemailer": "^10.6.0",
     "pg": "^8.22.0",
     "redis": "^6.3.1",
