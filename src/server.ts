@@ -1,10 +1,10 @@
 import "dotenv/config";
 import app from "./app";
-// import config from "./config";
 import config from "./config/index";
 import { prisma } from "./lib/prisma";
 import { redisClient } from "./lib/redis";
 import { transporter } from "./lib/nodemailer";
+import { deleteRejectedComments } from "./lib/cron";
 
 const PORT = config.port;
 
@@ -19,7 +19,7 @@ async function main() {
         await transporter.verify();
 		console.log("Nodemailer Connected Successfully.");
 
-        // await deleteUnverifiedDoctors();
+        await deleteRejectedComments();
 
        app.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);

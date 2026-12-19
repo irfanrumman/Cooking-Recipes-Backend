@@ -117,6 +117,10 @@ const verifyUserEmail = async (payload: IVerifyEmailPayload) => {
     throw new AppError("User is blocked", httpStatus.BAD_REQUEST);
   }
 
+  if (isUserExist.role !== Role.USER && isUserExist.role !== Role.AUTHOR) {
+    throw new AppError("User role is not defined", httpStatus.BAD_REQUEST);
+  }
+
   const otpKey = `user-registration-otp:${email}`;
   const redisOtp = await redisClient.get(otpKey);
 

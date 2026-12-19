@@ -17,7 +17,7 @@ enum PostStatus {
 
 enum CommentStatus {
   APPROVED
-  REJECT
+  REJECTED
 }
 
 enum SubscriptionStatus{

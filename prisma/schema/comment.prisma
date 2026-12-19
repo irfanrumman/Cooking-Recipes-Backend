@@ -2,8 +2,8 @@ model Comment {
   id      String @id @default(uuid())
   content String @db.Text
 
-  authorId String
-  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  commenterId String
+  commenter   User   @relation(fields: [commenterId], references: [id], onDelete: Cascade)
 
   postId String
   post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
@@ -14,6 +14,6 @@ model Comment {
   updatedAt DateTime @updatedAt
 
   @@index([postId])
-  @@index([authorId])
+  @@index([commenterId])
   @@map("comments")
 }
