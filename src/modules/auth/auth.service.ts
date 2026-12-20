@@ -98,7 +98,7 @@ const registerUser = async (payload: RegisterUser) => {
 };
 
 const verifyUserEmail = async (payload: IVerifyEmailPayload) => {
-  const otp = payload.otp;
+  const otp = payload.otp.trim();
   const email = payload.email.trim().toLowerCase();
 
   const isUserExist = await prisma.user.findUnique({
@@ -244,7 +244,7 @@ const refreshToken = async (refreshToken: string) => {
   );
 
   if (!verifiedRefreshToken.success) {
-    throw new Error(verifiedRefreshToken.error);
+    throw new AppError(verifiedRefreshToken.error, httpStatus.UNAUTHORIZED);
   }
 
   const { id } = verifiedRefreshToken.data as JwtPayload;
@@ -256,7 +256,7 @@ const refreshToken = async (refreshToken: string) => {
   });
 
   if (user.activeStatus === "BLOCKED") {
-    throw new Error("User is blocked!");
+    throw new AppError("User is blocked!", httpStatus.FORBIDDEN);
   }
 
   const jwtPayload = {
