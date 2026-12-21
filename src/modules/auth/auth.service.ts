@@ -184,12 +184,16 @@ const verifyUserEmail = async (payload: IVerifyEmailPayload) => {
 const loginUser = async (payload: ILoginUser) => {
   const { email, password } = payload;
 
-  const user = await prisma.user.findUniqueOrThrow({
+  const user = await prisma.user.findUnique({
     where: { email },
   });
 
+  if (!user) {
+    throw new AppError("Invalid email or password", httpStatus.UNAUTHORIZED);
+  }
+
   if (user.activeStatus === ActiveStatus.BLOCKED) {
-    throw new Error("Your account has been blocked. Please contact support.");
+    throw new AppError("User is blocked", httpStatus.FORBIDDEN);
   }
 
   const isPasswordMatched = await bcrypt.compare(password, user.password);
@@ -199,7 +203,7 @@ const loginUser = async (payload: ILoginUser) => {
   }
 
   const jwtPayload = {
-    id: user.id,
+    userId: user.id,
     name: user.name,
     email: user.email,
     role: user.role,
@@ -247,20 +251,24 @@ const refreshToken = async (refreshToken: string) => {
     throw new AppError(verifiedRefreshToken.error, httpStatus.UNAUTHORIZED);
   }
 
-  const { id } = verifiedRefreshToken.data as JwtPayload;
+  const { userId } = verifiedRefreshToken.data as JwtPayload;
 
-  const user = await prisma.user.findUniqueOrThrow({
+  const user = await prisma.user.findUnique({
     where: {
-      id,
+      id: userId,
     },
   });
+
+  if (!user) {
+    throw new AppError("Invalid user", httpStatus.UNAUTHORIZED);
+  };
 
   if (user.activeStatus === "BLOCKED") {
     throw new AppError("User is blocked!", httpStatus.FORBIDDEN);
   }
 
   const jwtPayload = {
-    id,
+    userId: user.id,
     name: user.name,
     email: user.email,
     role: user.role,

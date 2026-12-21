@@ -2,12 +2,14 @@ import { Router } from "express";
 import { Role } from "../../../generated/prisma/enums";
 import { auth } from "../../middlewares/checkAuth";
 import { commentController } from "./comment.controller";
+import { commentValidation } from "./comment.validation";
+import { validateRequest } from "../../middlewares/validateRequest";
 
 const router = Router();
 
 router.post(
   "/",
-  auth(Role.USER, Role.ADMIN, Role.AUTHOR),
+  auth(Role.USER), validateRequest(commentValidation.createCommentSchema),
   commentController.createComment,
 );
 
@@ -17,13 +19,13 @@ router.get("/:postId", commentController.getCommentByPostId);
 
 router.patch(
   "/:commentId",
-  auth(Role.USER, Role.ADMIN, Role.AUTHOR),
+  auth(Role.USER, Role.ADMIN),
   commentController.updateComment,
 );
 
 router.delete(
   "/:commentId",
-  auth(Role.USER, Role.ADMIN, Role.AUTHOR),
+  auth(Role.USER, Role.ADMIN),
   commentController.deleteComment,
 );
 

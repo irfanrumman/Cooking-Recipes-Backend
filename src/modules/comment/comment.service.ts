@@ -1,21 +1,35 @@
 import { prisma } from "../../lib/prisma"
-import { ICreateCommentPayload, IModerateCommentPayload, IUpdateCommentPayload } from "./comment.interface"
+import { RequestUser } from "../../middlewares/checkAuth";
+import { AppError } from "../../utils/AppError";
+import { IModerateCommentPayload, IUpdateCommentPayload } from "./comment.interface";
+import httpStatus from "http-status";
+import { CreateCommentPayload } from "./comment.validation";
 
-const createComment = async (authorId: string, payload: ICreateCommentPayload) => {
-    await prisma.post.findUniqueOrThrow({
+const createComment = async (user: RequestUser, payload: CreateCommentPayload) => {
+
+    const userId = user.userId.trim();
+    const {postId, content} = payload;
+
+    const isPostExist = await prisma.post.findUnique({
         where: {
-            id: payload.postId
+            id: postId
+        },
+        select: {
+            id: true
         }
     })
 
+    if (!isPostExist) {
+        throw new AppError("Post not found", httpStatus.NOT_FOUND)
+    }
+
     const comment = await prisma.comment.create({
         data: {
-            ...payload,
-            authorId
-        },
-        // include:{
-        //     post : true
-        // }
+            postId: isPostExist.id,
+            commenterId: userId,
+            content,
+            
+        }
     })
 
     return comment
@@ -24,7 +38,7 @@ const createComment = async (authorId: string, payload: ICreateCommentPayload) =
 const getCommentByAuthorId = async (authorId: string) => {
     const comments = await prisma.comment.findMany({
         where: {
-            authorId
+            // authorId
         },
         orderBy: { createdAt: "desc" },
         include: {

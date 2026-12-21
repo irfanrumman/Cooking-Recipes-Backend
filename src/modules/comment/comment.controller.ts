@@ -4,9 +4,11 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { commentService } from "./comment.service";
 
-const createComment = catchAsync(async (req : Request, res : Response, next : NextFunction) => {
-    const authorId = req.user?.id as string;
-    const result = await commentService.createComment(authorId, req.body);
+const createComment = catchAsync(async (req : Request, res : Response) => {
+
+    const user = req.user!;
+    const payload = req.body;
+    const result = await commentService.createComment(user, payload);
     sendResponse(res, {
         success: true,
         statusCode: httpStatus.CREATED,
@@ -15,7 +17,7 @@ const createComment = catchAsync(async (req : Request, res : Response, next : Ne
     })
 })
 
-const getCommentByAuthorId = catchAsync(async (req : Request, res : Response, next : NextFunction) => {
+const getCommentByAuthorId = catchAsync(async (req : Request, res : Response) => {
     const { authorId } = req.params
     const result = await commentService.getCommentByAuthorId(authorId as string)
     sendResponse(res, {
@@ -26,7 +28,7 @@ const getCommentByAuthorId = catchAsync(async (req : Request, res : Response, ne
     })
 })
 
-const getCommentByPostId = catchAsync(async (req : Request, res : Response, next : NextFunction) => {
+const getCommentByPostId = catchAsync(async (req : Request, res : Response) => {
     const { postId } = req.params
     const result = await commentService.getCommentByCommentId(postId as string)
     sendResponse(res, {
@@ -37,10 +39,10 @@ const getCommentByPostId = catchAsync(async (req : Request, res : Response, next
     })
 })
 
-const updateComment = catchAsync(async (req : Request, res : Response, next : NextFunction) => {
+const updateComment = catchAsync(async (req : Request, res : Response) => {
     const user = req.user;
     const { commentId } = req.params;
-    const authorId = user?.id as string;
+    const authorId = user?.userId as string;
     const payload = req.body;
     const result = await commentService.updateComment(commentId as string, payload, authorId)
     sendResponse(res, {
@@ -51,10 +53,10 @@ const updateComment = catchAsync(async (req : Request, res : Response, next : Ne
     })
 })
 
-const deleteComment = catchAsync(async (req : Request, res : Response, next : NextFunction) => {
+const deleteComment = catchAsync(async (req : Request, res : Response) => {
     const user = req.user;
     const { commentId } = req.params;
-    const authorId = user?.id as string;
+    const authorId = user?.userId as string;
     const result = await commentService.deleteComment(commentId as string, authorId)
     sendResponse(res, {
         success: true,
@@ -64,7 +66,7 @@ const deleteComment = catchAsync(async (req : Request, res : Response, next : Ne
     })
 })
 
-const moderateComment = catchAsync(async (req : Request, res : Response, next : NextFunction) => {
+const moderateComment = catchAsync(async (req : Request, res : Response) => {
     const { commentId } = req.params;
     const payload = req.body;
     const result = await commentService.moderateComment(commentId as string, payload);
