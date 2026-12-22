@@ -11,9 +11,8 @@ import {
   ILoginUser,
   IRequestUser,
   IResetPasswordPayload,
-  IVerifyEmailPayload,
 } from "./auth.interface";
-import { RegisterUser } from "./auth.validation";
+import { RegisterUser, VerifyEmail } from "./auth.validation";
 import httpStatus from "http-status";
 import { AppError } from "../../utils/AppError";
 import { redisClient } from "../../lib/redis";
@@ -97,7 +96,7 @@ const registerUser = async (payload: RegisterUser) => {
   });
 };
 
-const verifyUserEmail = async (payload: IVerifyEmailPayload) => {
+const verifyUserEmail = async (payload: VerifyEmail) => {
   const otp = payload.otp.trim();
   const email = payload.email.trim().toLowerCase();
 
