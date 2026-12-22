@@ -48,7 +48,7 @@ router.post(
 router.post(
   "/change-password",
   auth(Role.USER, Role.ADMIN, Role.AUTHOR), 
-  // validateRequest(authValidation.changePasswordSchema),
+  validateRequest(authValidation.changePasswordSchema),
   authController.changePassword,
 );
 
