@@ -136,19 +136,17 @@ const refreshToken = catchAsync(async (req : Request, res : Response) => {
 
 
   const logoutUser = catchAsync(async (req: Request, res: Response) => {
-    const refreshToken = req.cookies.refreshToken;
     
-
     res.clearCookie("accessToken", {
       httpOnly: true,
-      secure: false,
+      secure: true,
       sameSite: "none",
       path: "/",
     });
     
     res.clearCookie("refreshToken", {
       httpOnly: true,
-      secure: false,
+      secure: true,
       sameSite: "none",
       path: "/",
     });
