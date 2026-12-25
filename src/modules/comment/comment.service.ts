@@ -5,6 +5,9 @@ import { IModerateCommentPayload, IUpdateCommentPayload } from "./comment.interf
 import httpStatus from "http-status";
 import { CreateCommentPayload } from "./comment.validation";
 
+
+
+
 const createComment = async (user: RequestUser, payload: CreateCommentPayload) => {
 
     const userId = user.userId.trim();
@@ -33,12 +36,15 @@ const createComment = async (user: RequestUser, payload: CreateCommentPayload) =
     })
 
     return comment
-}
+};
 
-const getCommentByAuthorId = async (authorId: string) => {
+
+
+const getCommentByCommenterId = async (commenterId: string) => {
+
     const comments = await prisma.comment.findMany({
         where: {
-            // authorId
+            commenterId,
         },
         orderBy: { createdAt: "desc" },
         include: {
@@ -139,7 +145,7 @@ const moderateComment = async (id: string, data: IModerateCommentPayload) => {
 
 export const commentService = {
     createComment,
-    getCommentByAuthorId,
+    getCommentByCommenterId,
     getCommentByCommentId,
     updateComment,
     deleteComment,

@@ -4,29 +4,36 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendResponse";
 import { commentService } from "./comment.service";
 
+
+
 const createComment = catchAsync(async (req : Request, res : Response) => {
 
     const user = req.user!;
-    const payload = req.body;
+    const payload = req.body.trim();
+
     const result = await commentService.createComment(user, payload);
+
     sendResponse(res, {
         success: true,
         statusCode: httpStatus.CREATED,
         message: "Comment created successfully",
         data: result
     })
-})
+});
 
-const getCommentByAuthorId = catchAsync(async (req : Request, res : Response) => {
-    const { authorId } = req.params
-    const result = await commentService.getCommentByAuthorId(authorId as string)
+
+const getCommentByCommenterId = catchAsync(async (req : Request, res : Response) => {
+    const { commenterId } = req.params
+    const result = await commentService.getCommentByCommenterId(commenterId as string);
+
     sendResponse(res, {
         success: true,
         statusCode: httpStatus.OK,
         message: "Comments retrieved successfully",
         data: result
     })
-})
+});
+
 
 const getCommentByPostId = catchAsync(async (req : Request, res : Response) => {
     const { postId } = req.params
@@ -80,8 +87,8 @@ const moderateComment = catchAsync(async (req : Request, res : Response) => {
 
 export const commentController = {
     createComment,
-    getCommentByAuthorId,
-    getCommentByPostId,
+    getCommentByCommenterId,
+    // getCommentByPostId,
     updateComment,
     deleteComment,
     moderateComment

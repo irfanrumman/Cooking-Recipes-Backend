@@ -13,9 +13,9 @@ router.post(
   commentController.createComment,
 );
 
-router.get("/author/:authorId", commentController.getCommentByAuthorId);
+router.get("/commenter/:commenterId", commentController.getCommentByCommenterId);
 
-router.get("/:postId", commentController.getCommentByPostId);
+// router.get("/:postId", commentController.getCommentByPostId);
 
 router.patch(
   "/:commentId",
