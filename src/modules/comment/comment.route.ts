@@ -13,7 +13,7 @@ router.post(
   commentController.createComment,
 );
 
-router.get("/commenter/:commenterId", auth(Role.USER, Role.ADMIN), commentController.getCommentByCommenterId);
+router.get("/comments/:commenterId", auth(Role.USER, Role.ADMIN), commentController.getCommentByCommenterId);
 
 // router.get("/:postId", commentController.getCommentByPostId);
 

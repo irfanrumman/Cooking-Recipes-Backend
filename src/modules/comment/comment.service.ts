@@ -55,7 +55,12 @@ const getCommentByCommenterId = async (commenterId: string) => {
                 }
             }
         }
-    })
+    });
+
+    if (!comments || comments.length === 0) {
+        throw new AppError("No comments found for the given commenter ID", httpStatus.NOT_FOUND);
+    };
+    
     return comments
 }
 
