@@ -4,6 +4,7 @@ import { AppError } from "../../utils/AppError";
 import { IModerateCommentPayload, IUpdateCommentPayload } from "./comment.interface";
 import httpStatus from "http-status";
 import { CreateCommentPayload } from "./comment.validation";
+import { CommentStatus, Role } from "../../../generated/prisma/enums";
 
 
 
@@ -64,40 +65,85 @@ const getCommentByCommenterId = async (commenterId: string) => {
     return comments
 }
 
-const getCommentByCommentId = async (postId : string) => {
-    const comment = await prisma.comment.findMany({
-        where: {
-            postId
-        }
-    })
-    return comment
-}
+// const getCommentByCommentId = async (postId : string) => {
+//     const comment = await prisma.comment.findMany({
+//         where: {
+//             postId
+//         }
+//     })
+//     return comment
+// }
 
-const updateComment = async (commentId: string, data: IUpdateCommentPayload, authorId: string) => {
-    const commentData = await prisma.comment.findUniqueOrThrow({
+const updateComment = async (commentId: string, data:   IUpdateCommentPayload, user: RequestUser) => {
+
+     const { content, status } = data;
+     const { userId, role } = user;
+
+    if (content === undefined && status === undefined) {
+        throw new AppError("No data provided for update", httpStatus.BAD_REQUEST);
+    };
+
+    const commentData = await prisma.comment.findUnique({
         where: {
             id: commentId,
-            authorId
         },
         select: {
-            id: true
+            id: true,
+            commenterId: true,
+            content: true,
+            status: true
         }
-    })
+    });
 
-    // if (!commentData) {
-    //     throw new Error("Your provided input is invalid!")
-    // }
+    if (!commentData) {
+        throw new AppError("Your provided input is invalid!", httpStatus.BAD_REQUEST)
+    };
 
-    const comment =await prisma.comment.update({
+
+    if(userId !== commentData.commenterId && role !== Role.ADMIN) {
+       throw new AppError("You are not authorized to update this comment", httpStatus.FORBIDDEN);
+    };
+
+    if (status !== undefined && role !== Role.ADMIN) {
+        throw new AppError( "Only admin can update comment status",httpStatus.FORBIDDEN
+      );
+    };
+
+    
+    const updateData: IUpdateCommentPayload = {};
+
+    if (role === Role.ADMIN) {
+
+        const comment = await prisma.comment.update({
         where: {
-            id: commentId,
-            authorId
+            id: commentData.id
         },
-        data
-    })
+        data: {
+            content,
+            status
+        }
+    });
 
-    return comment
-}
+    updateData.content = comment.content;
+    updateData.status = comment.status;
+
+    } else if ( content !== undefined && commentData.status !== CommentStatus.REJECTED ) {
+
+        const updatedContent = await prisma.comment.update({
+            where: {
+                id: commentData.id
+            },
+            data: {
+                content
+            }
+        });
+        updateData.content = updatedContent.content;
+    } else {
+        throw new AppError("You are not authorized to update this comment", httpStatus.FORBIDDEN);
+    };
+    
+    return updateData;
+};
 
 const deleteComment = async (commentId: string, authorId: string) => {
     const commentData = await prisma.comment.findUniqueOrThrow({
@@ -151,7 +197,7 @@ const moderateComment = async (id: string, data: IModerateCommentPayload) => {
 export const commentService = {
     createComment,
     getCommentByCommenterId,
-    getCommentByCommentId,
+    // getCommentByCommentId,
     updateComment,
     deleteComment,
     moderateComment

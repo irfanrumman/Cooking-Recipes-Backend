@@ -35,23 +35,26 @@ const getCommentByCommenterId = catchAsync(async (req : Request, res : Response)
 });
 
 
-const getCommentByPostId = catchAsync(async (req : Request, res : Response) => {
-    const { postId } = req.params
-    const result = await commentService.getCommentByCommentId(postId as string)
-    sendResponse(res, {
-        success: true,
-        statusCode: httpStatus.OK,
-        message: "Comment retrieved successfully",
-        data: result
-    })
-})
+// const getCommentByPostId = catchAsync(async (req : Request, res : Response) => {
+//     const { postId } = req.params
+//     const result = await commentService.getCommentByCommentId(postId as string)
+//     sendResponse(res, {
+//         success: true,
+//         statusCode: httpStatus.OK,
+//         message: "Comment retrieved successfully",
+//         data: result
+//     })
+// })
 
 const updateComment = catchAsync(async (req : Request, res : Response) => {
-    const user = req.user;
+
+   
     const { commentId } = req.params;
-    const authorId = user?.userId as string;
+    const user = req.user!;
     const payload = req.body;
-    const result = await commentService.updateComment(commentId as string, payload, authorId)
+
+    const result = await commentService.updateComment(commentId as string, payload, user);
+
     sendResponse(res, {
         success: true,
         statusCode: httpStatus.OK,

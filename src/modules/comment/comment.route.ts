@@ -19,7 +19,7 @@ router.get("/comments/:commenterId", auth(Role.USER, Role.ADMIN), commentControl
 
 router.patch(
   "/:commentId",
-  auth(Role.USER, Role.ADMIN),
+  auth(Role.USER, Role.ADMIN), validateRequest(commentValidation.updateCommentSchema),
   commentController.updateComment,
 );
 
