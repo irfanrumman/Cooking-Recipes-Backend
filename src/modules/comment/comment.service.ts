@@ -119,8 +119,8 @@ const updateComment = async (commentId: string, data:   IUpdateCommentPayload, u
             id: commentData.id
         },
         data: {
-            content,
-            status
+            ...(content !== undefined && { content }),
+            ...(status !== undefined && { status })
         }
     });
 
@@ -134,31 +134,34 @@ const updateComment = async (commentId: string, data:   IUpdateCommentPayload, u
                 id: commentData.id
             },
             data: {
-                content
+                ...(content !== undefined && { content })
             }
         });
         updateData.content = updatedContent.content;
     } else {
-        throw new AppError("You are not authorized to update this comment", httpStatus.FORBIDDEN);
+        throw new AppError("Rejected comments cannot be updated", httpStatus.FORBIDDEN);
     };
     
     return updateData;
 };
 
-const deleteComment = async (commentId: string, authorId: string) => {
+const deleteComment = async (commentId: string, user: RequestUser) => {
+    const { userId, role } = user;
+    const commentIdTrimmed = commentId.trim();
+    
     const commentData = await prisma.comment.findUniqueOrThrow({
         where: {
-            id: commentId,
-            authorId
+            id: commentIdTrimmed,
+            commenterId: userId
         },
         select: {
             id: true
         }
     })
 
-    // if (!commentData) {
-    //     throw new Error("Your provided input is invalid!")
-    // }
+    if (!commentData) {
+        throw new AppError("Comment not found or you are not authorized to delete this comment", httpStatus.NOT_FOUND);
+    }
 
     const comment = await prisma.comment.delete({
         where: {
