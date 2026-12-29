@@ -148,20 +148,43 @@ const updateComment = async (commentId: string, data:   IUpdateCommentPayload, u
 const deleteComment = async (commentId: string, user: RequestUser) => {
     const { userId, role } = user;
     const commentIdTrimmed = commentId.trim();
+
+    if (role !== Role.ADMIN && role !== Role.USER) {
+        throw new AppError("You are not authorized to delete this comment", httpStatus.FORBIDDEN);
+    };
+
+    if (commentIdTrimmed.length === 0) {
+        throw new AppError("Comment ID cannot be empty", httpStatus.BAD_REQUEST);
+    };
     
-    const commentData = await prisma.comment.findUniqueOrThrow({
+    const commentData = await prisma.comment.findUnique({
         where: {
             id: commentIdTrimmed,
-            commenterId: userId
         },
         select: {
-            id: true
+            id: true,
+            commenterId: true,
+            status: true,
+            createdAt: true
         }
-    })
+    });
 
     if (!commentData) {
         throw new AppError("Comment not found or you are not authorized to delete this comment", httpStatus.NOT_FOUND);
-    }
+    };
+
+    if ( (commentData.status === CommentStatus.REJECTED) && (role !== Role.ADMIN) ) {
+        throw new AppError("Rejected comments cannot be deleted", httpStatus.FORBIDDEN);
+    };
+
+    if (userId !== commentData.commenterId && role !== Role.ADMIN) {
+        throw new AppError("You are not authorized to delete this comment", httpStatus.FORBIDDEN);
+    };
+
+    const timeDifference = new Date().getTime() - commentData.createdAt.getTime();
+    const hoursDifference = timeDifference / (1000 * 60 * 60);
+
+
 
     const comment = await prisma.comment.delete({
         where: {
