@@ -66,14 +66,15 @@ const updateComment = catchAsync(async (req : Request, res : Response) => {
 const deleteComment = catchAsync(async (req : Request, res : Response) => {
     const user = req.user!;
     const { commentId } = req.params;
-    const result = await commentService.deleteComment(commentId as string, user)
+    await commentService.deleteComment(commentId as string, user);
+
     sendResponse(res, {
         success: true,
         statusCode: httpStatus.OK,
         message: "Comment deleted successfully",
-        data: result
-    })
-})
+        data: null
+    });
+});
 
 const moderateComment = catchAsync(async (req : Request, res : Response) => {
     const { commentId } = req.params;
