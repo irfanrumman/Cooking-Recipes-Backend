@@ -154,7 +154,7 @@ const deleteComment = async (commentId: string, user: RequestUser) => {
         throw new AppError("You are not authorized to delete this comment", httpStatus.FORBIDDEN);
     };
 
-    if (commentIdTrimmed.length === 0) {
+    if (!commentIdTrimmed) {
         throw new AppError("Comment ID cannot be empty", httpStatus.BAD_REQUEST);
     };
     
@@ -196,46 +196,6 @@ const deleteComment = async (commentId: string, user: RequestUser) => {
 
 
     /*
-    
-    import { differenceInMilliseconds } from "date-fns";
-
-     const deleteComment = async (commentId: string, user: RequestUser) => {
-     const { userId, role } = user;
-
-     const commentIdTrimmed = commentId.trim();
-
-     if (role !== Role.ADMIN && role !== Role.USER) {
-        throw new AppError(
-            "You are not authorized to delete this comment",
-            httpStatus.FORBIDDEN
-        );
-     }
-
-     if (!commentIdTrimmed) {
-        throw new AppError(
-            "Comment ID cannot be empty",
-            httpStatus.BAD_REQUEST
-        );
-     }
-
-     const commentData = await prisma.comment.findUnique({
-        where: {
-            id: commentIdTrimmed,
-        },
-        select: {
-            id: true,
-            commenterId: true,
-            status: true,
-            createdAt: true,
-        },
-     });
-
-     if (!commentData) {
-        throw new AppError(
-            "Comment not found",
-            httpStatus.NOT_FOUND
-        );
-     }
 
      // Admin can delete any comment
      if (role !== Role.ADMIN) {
