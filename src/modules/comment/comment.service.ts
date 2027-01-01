@@ -5,7 +5,7 @@ import { IModerateCommentPayload, IUpdateCommentPayload } from "./comment.interf
 import httpStatus from "http-status";
 import { CreateCommentPayload } from "./comment.validation";
 import { CommentStatus, Role } from "../../../generated/prisma/enums";
-import { differenceInMinutes } from "date-fns";
+import { differenceInMilliseconds, differenceInMinutes } from "date-fns";
 
 
 
@@ -181,32 +181,19 @@ const deleteComment = async (commentId: string, user: RequestUser) => {
     if (userId !== commentData.commenterId && role !== Role.ADMIN) {
         throw new AppError("You are not authorized to delete this comment", httpStatus.FORBIDDEN);
     };
+    
 
-    const minutesDifference = differenceInMinutes( new Date(),commentData.createdAt);
+    // Admin can delete any comment
 
-    if (minutesDifference > 30 && role !== Role.ADMIN) {
-        throw new AppError("You can only delete your comment within 30 minutes of posting", httpStatus.FORBIDDEN);
-    };
+    if (role !== Role.ADMIN) {
 
-    const comment = await prisma.comment.delete({
-        where: {
-            id: commentData.id
-        }
-    });
-
-
-    /*
-
-     // Admin can delete any comment
-     if (role !== Role.ADMIN) {
-
-        // Only the comment owner can delete
+         // Only the comment owner can delete
         if (userId !== commentData.commenterId) {
             throw new AppError(
                 "You are not authorized to delete this comment",
                 httpStatus.FORBIDDEN
             );
-        }
+        };
 
         // Rejected comments cannot be deleted by users
         if (commentData.status === CommentStatus.REJECTED) {
@@ -214,7 +201,7 @@ const deleteComment = async (commentId: string, user: RequestUser) => {
                 "Rejected comments cannot be deleted",
                 httpStatus.FORBIDDEN
             );
-        }
+        };
 
         // Check 30-minute deletion window
         const now = new Date();
@@ -231,8 +218,25 @@ const deleteComment = async (commentId: string, user: RequestUser) => {
                 "You can only delete your comment within 30 minutes of posting",
                 httpStatus.FORBIDDEN
             );
+        };
+
+
+    };
+
+    // const minutesDifference = differenceInMinutes( new Date(),commentData.createdAt);
+
+    // if (minutesDifference > 30 && role !== Role.ADMIN) {
+    //     throw new AppError("You can only delete your comment within 30 minutes of posting", httpStatus.FORBIDDEN);
+    // };
+
+    const comment = await prisma.comment.delete({
+        where: {
+            id: commentData.id
         }
-     }
+    });
+
+
+    /*
 
      // Atomic conditional deletion
      const deleteResult = await prisma.comment.deleteMany({
