@@ -5,7 +5,7 @@ import { IModerateCommentPayload, IUpdateCommentPayload } from "./comment.interf
 import httpStatus from "http-status";
 import { CreateCommentPayload } from "./comment.validation";
 import { CommentStatus, Role } from "../../../generated/prisma/enums";
-import { differenceInMilliseconds, differenceInMinutes } from "date-fns";
+import { differenceInMilliseconds, differenceInMinutes, subMinutes } from "date-fns";
 
 
 
@@ -223,21 +223,6 @@ const deleteComment = async (commentId: string, user: RequestUser) => {
 
     };
 
-    // const minutesDifference = differenceInMinutes( new Date(),commentData.createdAt);
-
-    // if (minutesDifference > 30 && role !== Role.ADMIN) {
-    //     throw new AppError("You can only delete your comment within 30 minutes of posting", httpStatus.FORBIDDEN);
-    // };
-
-    const comment = await prisma.comment.delete({
-        where: {
-            id: commentData.id
-        }
-    });
-
-
-    /*
-
      // Atomic conditional deletion
      const deleteResult = await prisma.comment.deleteMany({
         where: role === Role.ADMIN
@@ -256,6 +241,22 @@ const deleteComment = async (commentId: string, user: RequestUser) => {
                 },
             },
      });
+
+    // const minutesDifference = differenceInMinutes( new Date(),commentData.createdAt);
+
+    // if (minutesDifference > 30 && role !== Role.ADMIN) {
+    //     throw new AppError("You can only delete your comment within 30 minutes of posting", httpStatus.FORBIDDEN);
+    // };
+
+    // const comment = await prisma.comment.delete({
+    //     where: {
+    //         id: commentData.id
+    //     }
+    // });
+
+
+    /*
+
 
      if (deleteResult.count === 0) {
         throw new AppError(
